@@ -1,0 +1,57 @@
+Ключевые строки из логов задач Airflow
+
+demo_a / extract_to_raw
+[2026-12-04T05:54:18.204+0000] {extract.py:77} INFO - raw batch=a status=stored rows=15 sha256=a724451487493bcdb83a9f09ff44b0aff36ae1c29925a1736bfd0347fb9ccc1a
+
+demo_a / dbt_build
+[2026-12-04T05:54:19.896+0000] {transform.py:39} INFO - dbt build batch=a
+[2026-12-04T05:54:22.349+0000] {transform.py:42} INFO - 05:54:21  Running with dbt=1.9.4
+05:54:21  Registered adapter: postgres=1.9.1
+05:54:22  1 of 6 START sql view model work.stg_catalog_products .......................... [RUN]
+05:54:22  1 of 6 OK created sql view model work.stg_catalog_products ..................... [CREATE VIEW in 0.05s]
+05:54:22  2 of 6 START sql table model work.batch_products ............................... [RUN]
+05:54:22  2 of 6 OK created sql table model work.batch_products .......................... [SELECT 15 in 0.04s]
+05:54:22  3 of 6 PASS batch_products_complete ............................................ [PASS in 0.02s]
+05:54:22  4 of 6 PASS batch_products_valid_fields ........................................ [PASS in 0.01s]
+05:54:22  5 of 6 PASS not_null_batch_products_product_id ................................. [PASS in 0.01s]
+05:54:22  6 of 6 PASS unique_batch_products_product_id ................................... [PASS in 0.01s]
+
+demo_a / apply_changes
+[2026-12-04T05:54:23.069+0000] {load.py:21} INFO - ODS changes {"batch_id": "a", "deleted_ids": [], "inserted_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 88, 89, 90, 91, 92], "status": "applied", "unchanged_count": 0, "updated_ids": []}
+
+demo_b / apply_changes
+[2026-12-04T05:54:34.438+0000] {load.py:21} INFO - ODS changes {"batch_id": "b", "deleted_ids": [5], "inserted_ids": [10001], "status": "applied", "unchanged_count": 13, "updated_ids": [1]}
+
+demo_b / verify_result
+[2026-12-04T05:54:35.386+0000] {load.py:30} INFO - ODS verification {"batch_id": "b", "current_versions": 15, "history_versions": 17, "latest_batch_id": "b", "product_count": 15, "unique_product_count": 15}
+
+demo_b_repeat / extract_to_raw
+[2026-12-04T05:54:39.273+0000] {extract.py:77} INFO - raw batch=b status=replay rows=15 sha256=152cd1a53ecbe2021b0bac75cdbcb9b1b5a3b7a73f53240fd211f7954ec430e4
+
+demo_b_repeat / apply_changes
+[2026-12-04T05:54:43.204+0000] {load.py:21} INFO - ODS changes {"batch_id": "b", "deleted_ids": [], "inserted_ids": [], "status": "replay", "unchanged_count": 15, "updated_ids": []}
+
+demo_b_repeat / verify_result
+[2026-12-04T05:54:44.302+0000] {load.py:30} INFO - ODS verification {"batch_id": "b", "current_versions": 15, "history_versions": 17, "latest_batch_id": "b", "product_count": 15, "unique_product_count": 15}
+
+demo_bad / dbt_build
+[2026-12-04T05:54:51.159+0000] {transform.py:39} INFO - dbt build batch=bad
+[2026-12-04T05:54:52.923+0000] {transform.py:42} INFO - 05:54:51  Running with dbt=1.9.4
+05:54:52  Registered adapter: postgres=1.9.1
+05:54:52  1 of 6 START sql view model work.stg_catalog_products .......................... [RUN]
+05:54:52  1 of 6 OK created sql view model work.stg_catalog_products ..................... [CREATE VIEW in 0.04s]
+05:54:52  2 of 6 START sql table model work.batch_products ............................... [RUN]
+05:54:52  2 of 6 OK created sql table model work.batch_products .......................... [SELECT 16 in 0.03s]
+05:54:52  3 of 6 PASS batch_products_complete ............................................ [PASS in 0.02s]
+05:54:52  4 of 6 FAIL 1 batch_products_valid_fields ...................................... [FAIL 1 in 0.01s]
+05:54:52  5 of 6 PASS not_null_batch_products_product_id ................................. [PASS in 0.01s]
+05:54:52  6 of 6 FAIL 1 unique_batch_products_product_id ................................. [FAIL 1 in 0.01s]
+05:54:52  Completed with 2 errors, 0 partial successes, and 0 warnings:
+05:54:52  Failure in test batch_products_valid_fields (tests/batch_products_valid_fields.sql)
+05:54:52  Failure in test unique_batch_products_product_id (models/prepared/batch_products.yml)
+
+Ошибочные поля в рабочей таблице bad
+row_number | product_id | invalid_fields 
+------------+------------+----------------
+          1 |          1 | {stock}
+(1 row)

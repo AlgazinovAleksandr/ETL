@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: catalog_batches
+        description: Один зафиксированный снимок каталога на строку
+      - name: product_rows
+        description: Одна исходная запись JSON на порядковый номер внутри пакета

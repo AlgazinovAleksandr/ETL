@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: batch_products
+    description: Типизированные кандидаты в ODS для одного пакета, одна строка на сырую запись
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique

@@ -1,0 +1,139 @@
+
+demo_a (batch_id=a)
+DAG demo_a: success
+    task_id     |  state  
+----------------+---------
+ apply_changes  | success
+ dbt_build      | success
+ extract_to_raw | success
+ verify_result  | success
+(4 rows)
+
+raw_rows=a:15
+ods_rows=15, unique_ids=15
+history_versions=15, current_versions=15
+applied=a
+Signatures (ODS and SCD2):
+09f0dbb659a37a99d9b6e3a23c227d2a
+cf18c06b3c2f75d7d7b86e368f905c8f
+
+demo_b (batch_id=b)
+DAG demo_b: success
+    task_id     |  state  
+----------------+---------
+ apply_changes  | success
+ dbt_build      | success
+ extract_to_raw | success
+ verify_result  | success
+(4 rows)
+
+raw_rows=a:15, b:15
+ods_rows=15, unique_ids=15
+history_versions=17, current_versions=15
+applied=a, b
+Signatures (ODS and SCD2):
+23e033d9c42a7fe2a4a884d8ed441b3f
+94838e21102743f37111a70e2e397de7
+
+demo_b_repeat (batch_id=b)
+DAG demo_b_repeat: success
+    task_id     |  state  
+----------------+---------
+ apply_changes  | success
+ dbt_build      | success
+ extract_to_raw | success
+ verify_result  | success
+(4 rows)
+
+raw_rows=a:15, b:15
+ods_rows=15, unique_ids=15
+history_versions=17, current_versions=15
+applied=a, b
+Signatures (ODS and SCD2):
+23e033d9c42a7fe2a4a884d8ed441b3f
+94838e21102743f37111a70e2e397de7
+
+demo_bad (batch_id=bad)
+DAG demo_bad: failed
+    task_id     |      state      
+----------------+-----------------
+ apply_changes  | upstream_failed
+ dbt_build      | failed
+ extract_to_raw | success
+ verify_result  | upstream_failed
+(4 rows)
+
+raw_rows=a:15, b:15, bad:16
+ods_rows=15, unique_ids=15
+history_versions=17, current_versions=15
+applied=a, b
+Signatures (ODS and SCD2):
+23e033d9c42a7fe2a4a884d8ed441b3f
+94838e21102743f37111a70e2e397de7
+
+Increment, history and quality rules verified
+Pager usage is off.
+SET
+ batch_id |      observed_at       |                          content_sha256                          | expected_count | raw_count | unique_raw_ids 
+----------+------------------------+------------------------------------------------------------------+----------------+-----------+----------------
+ a        | 2026-12-04 05:49:57+00 | a724451487493bcdb83a9f09ff44b0aff36ae1c29925a1736bfd0347fb9ccc1a |             15 |        15 |             15
+ b        | 2026-12-05 05:49:57+00 | 152cd1a53ecbe2021b0bac75cdbcb9b1b5a3b7a73f53240fd211f7954ec430e4 |             15 |        15 |             15
+ bad      | 2026-12-06 05:49:57+00 | b45f81e5aac634404f14cc3643bf0f24691db3e3bf6142f0034aa587422dc3e2 |             16 |        16 |             15
+(3 rows)
+
+ batch_id |      observed_at       |             inserted_ids              | updated_ids | deleted_ids | unchanged_count 
+----------+------------------------+---------------------------------------+-------------+-------------+-----------------
+ a        | 2026-12-04 05:49:57+00 | {1,2,3,4,5,6,7,8,9,10,88,89,90,91,92} | {}          | {}          |               0
+ b        | 2026-12-05 05:49:57+00 | {10001}                               | {1}         | {5}         |              13
+(2 rows)
+
+ ods_count | unique_ods_ids |                            ods_sha256                            
+-----------+----------------+------------------------------------------------------------------
+        15 |             15 | d3b57a3c54273be13e267ca77a3f9f7ce3e12ab5ac442c48f47ea8d63e29392f
+(1 row)
+
+ product_id |              title              |  category  | price  | discounted_price | rating | rating_percentile | rating_segment  | category_size 
+------------+---------------------------------+------------+--------+------------------+--------+-------------------+-----------------+---------------
+          1 | Essence Mascara Lash Princess   | beauty     |  11.49 |            10.29 |   4.90 |             90.00 | top20%          |             5
+          2 | Eyeshadow Palette with Mirror   | beauty     |  19.99 |            16.35 |   2.86 |             10.00 | not ranked high |             5
+          3 | Powder Canister                 | beauty     |  14.99 |            13.51 |   4.64 |             70.00 | top50%          |             5
+          4 | Red Lipstick                    | beauty     |  12.99 |            11.41 |   4.36 |             50.00 | top50%          |             5
+          6 | Calvin Klein CK One             | fragrances |  49.99 |            49.05 |   4.37 |             90.00 | top20%          |             5
+          7 | Chanel Coco Noir Eau De         | fragrances | 129.99 |           108.53 |   4.26 |             70.00 | top50%          |             5
+          8 | Dior J'adore                    | fragrances |  89.99 |            76.74 |   3.80 |             30.00 | not ranked high |             5
+          9 | Dolce Shine Eau de              | fragrances |  69.99 |            69.56 |   3.96 |             50.00 | top50%          |             5
+         10 | Gucci Bloom Eau de              | fragrances |  79.99 |            68.48 |   2.74 |             10.00 | not ranked high |             5
+         88 | Nike Air Jordan 1 Red And Black | mens-shoes | 149.99 |           143.81 |   4.77 |             60.00 | top50%          |             5
+         89 | Nike Baseball Cleats            | mens-shoes |  79.99 |            65.56 |   3.88 |             10.00 | not ranked high |             5
+         90 | Puma Future Rider Trainers      | mens-shoes |  89.99 |            86.21 |   4.90 |             90.00 | top20%          |             5
+         91 | Sports Sneakers Off White & Red | mens-shoes | 119.99 |           114.03 |   4.77 |             60.00 | top50%          |             5
+         92 | Sports Sneakers Off White Red   | mens-shoes | 109.99 |           109.95 |   4.69 |             30.00 | not ranked high |             5
+      10001 | Demo Brow Gel                   | beauty     |   7.40 |             7.03 |   3.20 |             30.00 | not ranked high |             5
+(15 rows)
+
+ history_count | current_count |                          history_sha256                          
+---------------+---------------+------------------------------------------------------------------
+            17 |            15 | 435cd8c6aae2f4d2197415e3f8bd7b8b5f043b7f5624a76de7625afa74c2c110
+(1 row)
+
+ product_id |              title              | price  | rating | stock |       valid_from       |        valid_to        | is_current | start_batch_id | end_batch_id 
+------------+---------------------------------+--------+--------+-------+------------------------+------------------------+------------+----------------+--------------
+          1 | Essence Mascara Lash Princess   |   9.99 |   2.56 |    99 | 2026-12-04 05:49:57+00 | 2026-12-05 05:49:57+00 | f          | a              | b
+          1 | Essence Mascara Lash Princess   |  11.49 |   4.90 |    91 | 2026-12-05 05:49:57+00 |                        | t          | b              | 
+          2 | Eyeshadow Palette with Mirror   |  19.99 |   2.86 |    34 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+          3 | Powder Canister                 |  14.99 |   4.64 |    89 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+          4 | Red Lipstick                    |  12.99 |   4.36 |    91 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+          5 | Red Nail Polish                 |   8.99 |   4.32 |    79 | 2026-12-04 05:49:57+00 | 2026-12-05 05:49:57+00 | f          | a              | b
+          6 | Calvin Klein CK One             |  49.99 |   4.37 |    29 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+          7 | Chanel Coco Noir Eau De         | 129.99 |   4.26 |    58 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+          8 | Dior J'adore                    |  89.99 |   3.80 |    98 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+          9 | Dolce Shine Eau de              |  69.99 |   3.96 |     4 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+         10 | Gucci Bloom Eau de              |  79.99 |   2.74 |    91 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+         88 | Nike Air Jordan 1 Red And Black | 149.99 |   4.77 |     7 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+         89 | Nike Baseball Cleats            |  79.99 |   3.88 |    12 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+         90 | Puma Future Rider Trainers      |  89.99 |   4.90 |    90 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+         91 | Sports Sneakers Off White & Red | 119.99 |   4.77 |    17 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+         92 | Sports Sneakers Off White Red   | 109.99 |   4.69 |    62 | 2026-12-04 05:49:57+00 |                        | t          | a              | 
+      10001 | Demo Brow Gel                   |   7.40 |   3.20 |    21 | 2026-12-05 05:49:57+00 |                        | t          | b              | 
+(17 rows)
+

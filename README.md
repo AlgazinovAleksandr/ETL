@@ -1,5 +1,7 @@
 # Дз-1 по DE
 
+[ДЗ2 - Airflow, dbt и инкрементальная загрузка каталога](hw_2/README.md)
+
 ![DummyJSON is all I need](memes_and_images/DummyJson.png)
 
 *DummyJSON is all I need*

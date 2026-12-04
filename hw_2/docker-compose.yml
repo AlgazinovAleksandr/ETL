@@ -1,0 +1,97 @@
+name: etl-hw2
+
+x-airflow: &airflow
+  image: etl-hw2-airflow:2.10.5
+  build: .
+  environment: &airflow-environment
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?Set AIRFLOW_DB_PASSWORD in .env}@metadata:5432/airflow
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?Set AIRFLOW_SECRET_KEY in .env}
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW_CONN_CATALOG_POSTGRES: '{"conn_type":"postgres","host":"warehouse","port":5432,"schema":"warehouse","login":"catalog","password":"${WAREHOUSE_PASSWORD:?Set WAREHOUSE_PASSWORD in .env}"}'
+    PYTHONPATH: /opt/airflow/hw_2/src
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./src:/opt/airflow/hw_2/src:ro
+    - ./sample_data:/opt/airflow/hw_2/sample_data:ro
+    - ./dbt:/opt/airflow/hw_2/dbt:ro
+    - airflow_logs:/opt/airflow/logs
+  depends_on: &airflow-dependencies
+    metadata:
+      condition: service_healthy
+    warehouse:
+      condition: service_healthy
+
+x-postgres: &postgres
+  image: postgres:16.6-bookworm
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+    interval: 3s
+    timeout: 5s
+    retries: 20
+
+services:
+  metadata:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:?Set AIRFLOW_DB_PASSWORD in .env}
+    volumes:
+      - metadata_data:/var/lib/postgresql/data
+
+  warehouse:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: warehouse
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:?Set WAREHOUSE_PASSWORD in .env}
+    volumes:
+      - warehouse_data:/var/lib/postgresql/data
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+
+  airflow-init:
+    <<: *airflow
+    command: version
+    environment:
+      <<: *airflow-environment
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:?Set AIRFLOW_ADMIN_USER in .env}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}
+
+  airflow-scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on:
+      <<: *airflow-dependencies
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8974/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow-webserver:
+    <<: *airflow
+    command: webserver
+    ports:
+      - "127.0.0.1:${AIRFLOW_PORT:-8082}:8080"
+    depends_on:
+      <<: *airflow-dependencies
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  airflow_logs:
+  metadata_data:
+  warehouse_data:

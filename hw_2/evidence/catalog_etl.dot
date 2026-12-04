@@ -1,0 +1,10 @@
+digraph catalog_etl {
+	graph [label=catalog_etl labelloc=t rankdir=LR]
+	apply_changes [color="#000000" fillcolor="#ffefeb" label=apply_changes shape=rectangle style="filled,rounded"]
+	dbt_build [color="#000000" fillcolor="#ffefeb" label=dbt_build shape=rectangle style="filled,rounded"]
+	extract_to_raw [color="#000000" fillcolor="#ffefeb" label=extract_to_raw shape=rectangle style="filled,rounded"]
+	verify_result [color="#000000" fillcolor="#ffefeb" label=verify_result shape=rectangle style="filled,rounded"]
+	apply_changes -> verify_result
+	dbt_build -> apply_changes
+	extract_to_raw -> dbt_build
+}
