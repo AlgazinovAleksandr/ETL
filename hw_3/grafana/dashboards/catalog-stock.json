@@ -1,0 +1,191 @@
+{
+  "uid": "catalog-stock",
+  "title": "Остатки каталога DummyJSON",
+  "description": "ДЗ3. Остатки на двух наблюдениях учебного каталога.",
+  "tags": [
+    "hw3"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "2026-12-04T00:00:00.000Z",
+    "to": "2026-12-05T23:59:59.000Z"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "category",
+        "label": "Категория",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "catalog-postgres"
+        },
+        "definition": "SELECT DISTINCT category FROM mart.category_stock ORDER BY category",
+        "query": "SELECT DISTINCT category FROM mart.category_stock ORDER BY category",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true,
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Запас на последнем снимке",
+      "description": "Сумма остатков выбранных категорий на последнем наблюдении в диапазоне.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "catalog-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "catalog-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH latest AS (\n    SELECT max(observed_at) AS observed_at\n    FROM mart.category_stock\n    WHERE $__timeFilter(observed_at)\n)\nSELECT sum(stock_units)::bigint AS \"Остаток\"\nFROM mart.category_stock\nJOIN latest USING (observed_at)\nWHERE category IN (${category:sqlstring})",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: шт.",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Динамика запаса по снимкам",
+      "description": "Сумма остатков выбранных категорий в каждый момент наблюдения.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "catalog-postgres"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 18,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "catalog-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT observed_at AS time, sum(stock_units)::bigint AS \"Остаток\"\nFROM mart.category_stock\nWHERE category IN (${category:sqlstring}) AND $__timeFilter(observed_at)\nGROUP BY observed_at\nORDER BY observed_at",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: шт.",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "custom": {
+            "axisLabel": "Запас, шт.",
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Низкий запас по категориям",
+      "description": "Последний снимок. Низкий запас означает остаток товара меньше 25 шт. Доля = число таких товаров / число товаров категории.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "catalog-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "catalog-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH latest AS (\n    SELECT max(observed_at) AS observed_at\n    FROM mart.category_stock\n    WHERE $__timeFilter(observed_at)\n)\nSELECT category AS \"Категория\", stock_units AS \"Запас, шт.\",\n    product_count AS \"Товаров, SKU\", low_stock_count AS \"Низкий запас, SKU\",\n    round(100.0 * low_stock_count / product_count, 1) AS \"Доля, %\"\nFROM mart.category_stock\nJOIN latest USING (observed_at)\nWHERE category IN (${category:sqlstring})\nORDER BY low_stock_count DESC, category",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md"
+      }
+    }
+  ]
+}

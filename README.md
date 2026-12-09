@@ -1,5 +1,7 @@
 # Дз-1 по DE
 
+[ДЗ3 - витрина остатков и дашборд Grafana](hw_3/README.md)
+
 [ДЗ2 - Airflow, dbt и инкрементальная загрузка каталога](hw_2/README.md)
 
 ![DummyJSON is all I need](memes_and_images/DummyJson.png)

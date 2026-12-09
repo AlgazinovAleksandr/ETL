@@ -1,0 +1,13 @@
+Pager usage is off.
+SET
+ batch_id |      observed_at       | category | kpi_stock_units | product_count | low_stock_count | low_stock_percent
+----------+------------------------+----------+-----------------+---------------+-----------------+-------------------
+ b        | 2026-12-05 05:49:57+00 | beauty   |             326 |             5 |               1 |             20.00
+(1 row)
+
+      observed_at       | trend_stock_units
+------------------------+-------------------
+ 2026-12-04 05:49:57+00 |               392
+ 2026-12-05 05:49:57+00 |               326
+(2 rows)
+

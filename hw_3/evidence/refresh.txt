@@ -1,0 +1,75 @@
+Загружаем снимок a
+BEGIN
+SET
+CREATE TABLE
+COPY 15
+SELECT 1
+DO
+ new_batches | new_ods_rows | new_mart_rows
+-------------+--------------+---------------
+           1 |           15 |             3
+(1 row)
+
+NOTICE:  OK - ключ и обязательные поля
+NOTICE:  OK - остатки и счетчики по всем группам совпали с ODS
+DO
+ batch_id |      observed_at       |  category  | product_count | stock_units | low_stock_count
+----------+------------------------+------------+---------------+-------------+-----------------
+ a        | 2026-12-04 05:49:57+00 | beauty     |             5 |         392 |               0
+ a        | 2026-12-04 05:49:57+00 | fragrances |             5 |         280 |               1
+ a        | 2026-12-04 05:49:57+00 | mens-shoes |             5 |         188 |               3
+(3 rows)
+
+COMMIT
+Загружаем снимок b
+BEGIN
+SET
+CREATE TABLE
+COPY 15
+SELECT 1
+DO
+ new_batches | new_ods_rows | new_mart_rows
+-------------+--------------+---------------
+           1 |           15 |             3
+(1 row)
+
+NOTICE:  OK - ключ и обязательные поля
+NOTICE:  OK - остатки и счетчики по всем группам совпали с ODS
+DO
+ batch_id |      observed_at       |  category  | product_count | stock_units | low_stock_count
+----------+------------------------+------------+---------------+-------------+-----------------
+ a        | 2026-12-04 05:49:57+00 | beauty     |             5 |         392 |               0
+ a        | 2026-12-04 05:49:57+00 | fragrances |             5 |         280 |               1
+ a        | 2026-12-04 05:49:57+00 | mens-shoes |             5 |         188 |               3
+ b        | 2026-12-05 05:49:57+00 | beauty     |             5 |         326 |               1
+ b        | 2026-12-05 05:49:57+00 | fragrances |             5 |         280 |               1
+ b        | 2026-12-05 05:49:57+00 | mens-shoes |             5 |         188 |               3
+(6 rows)
+
+COMMIT
+Загружаем снимок b
+BEGIN
+SET
+CREATE TABLE
+COPY 15
+SELECT 1
+DO
+ new_batches | new_ods_rows | new_mart_rows
+-------------+--------------+---------------
+           0 |            0 |             0
+(1 row)
+
+NOTICE:  OK - ключ и обязательные поля
+NOTICE:  OK - остатки и счетчики по всем группам совпали с ODS
+DO
+ batch_id |      observed_at       |  category  | product_count | stock_units | low_stock_count
+----------+------------------------+------------+---------------+-------------+-----------------
+ a        | 2026-12-04 05:49:57+00 | beauty     |             5 |         392 |               0
+ a        | 2026-12-04 05:49:57+00 | fragrances |             5 |         280 |               1
+ a        | 2026-12-04 05:49:57+00 | mens-shoes |             5 |         188 |               3
+ b        | 2026-12-05 05:49:57+00 | beauty     |             5 |         326 |               1
+ b        | 2026-12-05 05:49:57+00 | fragrances |             5 |         280 |               1
+ b        | 2026-12-05 05:49:57+00 | mens-shoes |             5 |         188 |               3
+(6 rows)
+
+COMMIT

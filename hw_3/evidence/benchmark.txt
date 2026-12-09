@@ -1,0 +1,57 @@
+Pager usage is off.
+BEGIN
+SET
+CREATE TABLE
+ALTER TABLE
+INSERT 0 36500
+ANALYZE
+ benchmark_rows
+----------------
+          36500
+(1 row)
+
+CREATE VIEW
+SELECT 30
+До индекса
+                                                                                             QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=1054.55..1055.18 rows=31 width=40) (actual time=2.313..2.325 rows=30 loops=1)
+   Group Key: bench_category_stock.observed_at
+   Buffers: local hit=415
+   ->  Sort  (cost=1054.55..1054.63 rows=32 width=16) (actual time=2.307..2.308 rows=30 loops=1)
+         Sort Key: bench_category_stock.observed_at
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: local hit=415
+         ->  Seq Scan on bench_category_stock  (cost=0.00..1053.75 rows=32 width=16) (actual time=0.012..2.301 rows=30 loops=1)
+               Filter: ((observed_at >= '2026-06-01 00:00:00+00'::timestamp with time zone) AND (observed_at <= '2026-06-30 23:59:59+00'::timestamp with time zone) AND (category = 'beauty'::text))
+               Rows Removed by Filter: 36470
+               Buffers: local hit=415
+ Planning Time: 0.057 ms
+ Execution Time: 2.339 ms
+(13 rows)
+
+CREATE INDEX
+ANALYZE
+После индекса
+                                                                                            QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=0.41..86.14 rows=31 width=40) (actual time=0.026..0.034 rows=30 loops=1)
+   Group Key: bench_category_stock.observed_at
+   Buffers: local hit=1 read=3
+   ->  Index Scan using bench_category_stock_category_observed_at_idx on bench_category_stock  (cost=0.41..85.59 rows=32 width=16) (actual time=0.021..0.023 rows=30 loops=1)
+         Index Cond: ((category = 'beauty'::text) AND (observed_at >= '2026-06-01 00:00:00+00'::timestamp with time zone) AND (observed_at <= '2026-06-30 23:59:59+00'::timestamp with time zone))
+         Buffers: local hit=1 read=3
+ Planning:
+   Buffers: shared hit=16, local read=1
+ Planning Time: 0.083 ms
+ Execution Time: 0.044 ms
+(10 rows)
+
+psql:<stdin>:49: NOTICE:  OK - результаты запроса до и после индекса совпали
+DO
+ trend_points
+--------------
+           30
+(1 row)
+
+ROLLBACK
